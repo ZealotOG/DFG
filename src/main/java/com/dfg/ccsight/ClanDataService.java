@@ -356,37 +356,6 @@ public class ClanDataService
 			client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", text, null));
 	}
 
-	/**
-	 * Hops to a world. The world object has to come from the client's world list; an id
-	 * that is not in it (wrong game mode, member/league world) is simply ignored.
-	 */
-	public void hopTo(int worldId)
-	{
-		clientThread.invokeLater(() ->
-		{
-			World[] worlds = client.getWorldList();
-			if (worlds == null)
-			{
-				return;
-			}
-			for (World w : worlds)
-			{
-				if (w.getId() == worldId)
-				{
-					try
-					{
-						client.hopToWorld(w);
-					}
-					catch (RuntimeException ex)
-					{
-						log.debug("hop failed", ex);
-					}
-					return;
-				}
-			}
-		});
-	}
-
 	/** Discord role names seen on the roster, for the "roles to import" hint. */
 	public java.util.Map<String, Integer> roleCounts()
 	{

@@ -834,9 +834,10 @@ public class CcSightPanel extends PluginPanel implements ClanDataService.Listene
 		JMenuItem copy = new JMenuItem("Copy name");
 		copy.addActionListener(ev -> java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(
 			new java.awt.datatransfer.StringSelection(m.getName()), null));
-		JMenuItem hop = new JMenuItem(m.isOnline() ? "Hop to world " + m.getWorld() : "Hop to world (offline)");
+		JMenuItem hop = new JMenuItem(m.isOnline() ? "Copy ::hopto " + m.getWorld() : "Copy ::hopto (offline)");
+		hop.setToolTipText("Copies the client's built-in world hop command to paste into chat");
 		hop.setEnabled(m.isOnline());
-		hop.addActionListener(ev -> service.hopTo(parseInt(m.getWorld())));
+		hop.addActionListener(ev -> copyToClipboard("::hopto " + m.getWorld()));
 		JMenuItem remove = new JMenuItem("Remove from roster");
 		remove.addActionListener(ev ->
 		{

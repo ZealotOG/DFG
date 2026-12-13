@@ -16,7 +16,8 @@ tracking: that comes from the clan and guest channels the client is already join
 ### Online tab
 - Every online member, grouped by **world**, across the clan CC **and** the guest CC.
 - Rank and world per member; the header shows how many are online in total.
-- Click a member: set role/note, pin, copy name, **hop to their world**, remove from roster.
+- Click a member: set role/note, pin, copy name, copy the client's `::hopto <world>` for them,
+  remove from roster.
 - Updates live as people join, leave and hop.
 
 ### Roster tab
@@ -126,7 +127,8 @@ and open a pull request.
   the client is not in.
 - **Presence is per channel, not per player:** someone in the clan CC shows as online even
   if they are across the map; the tile/name tags only appear for people you can see.
-- **World hop** uses the client's normal hop, so Jagex's hop cooldown applies.
+- **World hop** is left to the client: the panel copies the built-in `::hopto <world>` command
+  for you to paste, so the plugin never sends a hop itself.
 - The roster is stored in your RuneLite config. A bot token in a client-side plugin is
   readable by anything that can read that config — use a bot that lives only in your clan
   server, or use webhook mode instead.
@@ -139,7 +141,7 @@ and open a pull request.
 src/main/java/com/dfg/ccsight/
   CcSightPlugin.java      plugin entry: sidebar button, overlay, scheduled panel refresh
   CcSightConfig.java      all settings (config group "dfg-cc-sight")
-  ClanDataService.java    clan/guest channel tracking, persistence, world hops
+  ClanDataService.java    clan/guest channel tracking, persistence, world lookups
   ClanData.java           roster + events + attendance model and JSON (de)serialising
   RosterMember.java       one roster row (rank, role, note, last seen, world)
   ClanEvent.java          one event
