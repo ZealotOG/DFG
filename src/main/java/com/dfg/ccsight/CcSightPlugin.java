@@ -1,5 +1,6 @@
 package com.dfg.ccsight;
 
+import com.google.gson.Gson;
 import com.google.inject.Provides;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -68,11 +69,16 @@ public class CcSightPlugin extends Plugin
 	private OkHttpClient okHttpClient;
 
 	@Inject
+	private Gson gson;
+
+	@Inject
 	private ScheduledExecutorService executor;
 
 	private ClanDataService dataService;
 	private CcSightOverlay overlay;
 	private RosterFetcher fetcher;
+	/** The client's Gson, derived once with the formatting this plugin wants. */
+	private Gson pluginGson;
 
 	private CcSightPanel panel;
 	private NavigationButton navButton;
@@ -87,8 +93,12 @@ public class CcSightPlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
-		dataService = new ClanDataService(client, configManager, config, clientThread);
-		fetcher = new RosterFetcher(okHttpClient, config);
+		pluginGson = gson.newBuilder()
+			.setPrettyPrinting()
+			.disableHtmlEscaping()
+			.create();
+		dataService = new ClanDataService(client, configManager, config, clientThread, pluginGson);
+		fetcher = new RosterFetcher(okHttpClient, pluginGson, config);
 		overlay = new CcSightOverlay(client, config, this);
 		panel = new CcSightPanel(dataService, config, fetcher);
 		final BufferedImage icon = ImageUtil.loadImageResource(getClass(), "icon.png");
@@ -151,7 +161,7 @@ public class CcSightPlugin extends Plugin
 			|| event.getKey().equals("rosterSyncToken"))
 		{
 			// the fetcher snapshots these, so rebuild it
-			fetcher = new RosterFetcher(okHttpClient, config);
+			fetcher = new RosterFetcher(okHttpClient, pluginGson, config);
 		}
 		clientThread.invokeLater(() -> dataService.syncPresence());
 		if (panel != null)

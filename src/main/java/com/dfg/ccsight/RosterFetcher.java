@@ -1,5 +1,6 @@
 package com.dfg.ccsight;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -45,6 +46,8 @@ public class RosterFetcher
 	}
 
 	private final OkHttpClient httpClient;
+	private final Gson gson;
+	private final JsonParser parser = new JsonParser();
 	private final String rosterUrl;
 	private final String rosterToken;
 	private final String discordToken;
@@ -52,9 +55,10 @@ public class RosterFetcher
 	private final String includeRoles;
 	private final boolean skipBots;
 
-	public RosterFetcher(OkHttpClient httpClient, CcSightConfig config)
+	public RosterFetcher(OkHttpClient httpClient, Gson gson, CcSightConfig config)
 	{
 		this.httpClient = httpClient;
+		this.gson = gson;
 		this.rosterUrl = trimmed(config.rosterSyncUrl());
 		this.rosterToken = trimmed(config.rosterSyncToken());
 		this.discordToken = trimmed(config.discordToken());
@@ -112,8 +116,8 @@ public class RosterFetcher
 			}
 			try
 			{
-				ClanData tmp = new ClanData();
-				tmp.mergeRoster(new JsonParser().parse(body));
+				ClanData tmp = new ClanData(gson);
+				tmp.mergeRoster(parser.parse(body));
 				Map<String, RosterMember> out = new LinkedHashMap<>();
 				for (RosterMember m : tmp.members())
 				{
@@ -232,7 +236,7 @@ public class RosterFetcher
 			}
 			try
 			{
-				JsonElement el = new JsonParser().parse(body);
+				JsonElement el = parser.parse(body);
 				cb.done(el.isJsonArray() ? el.getAsJsonArray() : new JsonArray(), null);
 			}
 			catch (RuntimeException ex)

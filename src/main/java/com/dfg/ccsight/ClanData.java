@@ -1,7 +1,6 @@
 package com.dfg.ccsight;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -19,10 +18,20 @@ import java.util.Set;
  * Plain-Java container for everything the plugin persists, plus (de)serialisation.
  * Deliberately free of RuneLite types so it can be unit tested and so the format
  * stays readable if someone wants to hand-edit their saved roster.
+ *
+ * <p>The Gson instance is handed in (the plugin passes the client's own Gson derived
+ * with {@code newBuilder()}); there is no Gson created in here.</p>
  */
 public class ClanData
 {
-	public static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+	private final Gson gson;
+	private final JsonParser parser;
+
+	public ClanData(Gson gson)
+	{
+		this.gson = gson;
+		this.parser = new JsonParser();
+	}
 
 	/** key -> member */
 	public final Map<String, RosterMember> roster = new LinkedHashMap<>();
@@ -139,12 +148,12 @@ public class ClanData
 
 	public String rosterJson()
 	{
-		return GSON.toJson(roster);
+		return gson.toJson(roster);
 	}
 
 	public String eventsJson()
 	{
-		return GSON.toJson(events);
+		return gson.toJson(events);
 	}
 
 	public String attendanceJson()
@@ -156,7 +165,7 @@ public class ClanData
 			e.getValue().forEach(arr::add);
 			root.add(e.getKey(), arr);
 		}
-		return GSON.toJson(root);
+		return gson.toJson(root);
 	}
 
 	public void loadRoster(String json)
@@ -168,7 +177,7 @@ public class ClanData
 		}
 		try
 		{
-			JsonElement el = new JsonParser().parse(json);
+			JsonElement el = parser.parse(json);
 			mergeRoster(el);
 		}
 		catch (RuntimeException ex)
@@ -186,14 +195,14 @@ public class ClanData
 		}
 		try
 		{
-			JsonElement el = new JsonParser().parse(json);
+			JsonElement el = parser.parse(json);
 			if (!el.isJsonObject())
 			{
 				return;
 			}
 			for (Map.Entry<String, JsonElement> e : el.getAsJsonObject().entrySet())
 			{
-				ClanEvent ev = GSON.fromJson(e.getValue(), ClanEvent.class);
+				ClanEvent ev = gson.fromJson(e.getValue(), ClanEvent.class);
 				if (ev != null && ev.getTitle() != null)
 				{
 					events.put(ev.getId() == null ? e.getKey() : ev.getId(), ev);
@@ -215,7 +224,7 @@ public class ClanData
 		}
 		try
 		{
-			JsonElement el = new JsonParser().parse(json);
+			JsonElement el = parser.parse(json);
 			if (!el.isJsonObject())
 			{
 				return;

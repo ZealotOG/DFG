@@ -1,6 +1,7 @@
 package com.dfg.ccsight;
 
 import java.util.Map;
+import com.google.gson.Gson;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
@@ -40,17 +41,18 @@ public class ClanDataService
 	private final CcSightConfig config;
 	private final ClientThread clientThread;
 
-	private final ClanData data = new ClanData();
+	private final ClanData data;
 	private volatile boolean dirty;
 	private Listener listener;
 
 	public ClanDataService(Client client, ConfigManager configManager, CcSightConfig config,
-		ClientThread clientThread)
+		ClientThread clientThread, Gson gson)
 	{
 		this.client = client;
 		this.configManager = configManager;
 		this.config = config;
 		this.clientThread = clientThread;
+		this.data = new ClanData(gson);
 	}
 
 	public ClanData data()
